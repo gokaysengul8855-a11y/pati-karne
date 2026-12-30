@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#92d2ff">
+<meta name="theme-color" content="#f0f9ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1722" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pati Karne">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <title>Pati Karne</title>
 <style>
 :root{
@@ -115,12 +122,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-off
 @media print{body>*:not(#print){display:none!important}#print{display:block;padding:24px;color:#000;background:#fff}#print table{width:100%;border-collapse:collapse;margin-top:14px}#print td,#print th{border:1px solid #999;padding:6px 8px;text-align:left;font-size:12px}#print h1{font-size:22px}}
 @media(max-width:860px){
   .app{display:block}
-  .side{position:sticky;top:0;height:auto;flex-direction:row;padding:6px 8px;border-right:0;border-bottom:1px solid var(--line);z-index:20;justify-content:space-around;overflow:visible}
+  .side{position:sticky;top:0;height:auto;flex-direction:row;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;border-right:0;border-bottom:1px solid var(--line);z-index:20;justify-content:space-around;overflow:visible}
   .side.empty-side{display:none}
   .side .brand,.side .sec,.side .petlist,.side .tools,.side .grow{display:none}
   .side .item{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;justify-content:center;align-items:center;text-align:center}
   .side .nav-dot{position:absolute;top:2px;right:calc(50% - 22px)}
-  main{padding:16px 16px 40px}
+  main{padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+  .side:not(.empty-side) + main{padding-top:16px}
+  input,select,textarea{font-size:16px}
   .mbar{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;scrollbar-width:none}
   .mbar::-webkit-scrollbar{display:none}
   .mbar .fl{display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
@@ -130,6 +139,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-off
   .hide-m{display:none}
   .hide-d{display:inline-flex}
 }
+button,a,label{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -466,17 +476,28 @@ function remForm(id){
       if(save()){render();checkDue();toast(id?'Hatırlatıcı güncellendi':'Hatırlatıcı eklendi')}
     });
 }
+function iosPost(action,payload){
+  try{
+    if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.patiIOS){
+      window.webkit.messageHandlers.patiIOS.postMessage({action,...(payload||{})});
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
 function printCard(){
   const p=pet();if(!p)return;
   const rs=db.records.filter(r=>r.pet===p.id).sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||''));
   $('#print').innerHTML=`<h1>Evcil Hayvan Sağlık Karnesi</h1><p><b>${esc(p.ad)}</b> · ${tr(p)}${p.irk?' · '+esc(p.irk):''}${p.dogum?' · Doğum: '+fmt(p.dogum):''}${p.chip?' · Çip: '+esc(p.chip):''}</p>${p.vet?`<p>Veteriner: ${esc(p.vet)} ${esc(p.vetTel)}</p>`:''}${p.alerji?`<p>Alerjiler: ${esc(p.alerji)}</p>`:''}
   <table><tr><th>Tarih</th><th>Tür</th><th>İşlem</th><th>Sonraki</th><th>Not</th></tr>${rs.map(r=>`<tr><td>${fmt(r.tarih)}</td><td>${TY[r.tip]||''}</td><td>${esc(r.baslik||TY[r.tip])}${r.tip==='kilo'&&r.deger?' · '+esc(r.deger)+' kg':''}</td><td>${fmt(r.sonraki)}</td><td>${esc(r.not)}</td></tr>`).join('')}</table>`;
   if(window.PatiAndroid&&window.PatiAndroid.print)window.PatiAndroid.print();
+  else if(iosPost('print'))return;
   else window.print();
 }
 function exportData(){
   const txt=JSON.stringify(db,null,2);
   if(window.PatiAndroid&&window.PatiAndroid.exportJson){window.PatiAndroid.exportJson(txt);return}
+  if(iosPost('exportJson',{json:txt}))return;
   const a=document.createElement('a');
   const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));
   a.href=u;a.download='pati-karne-yedek.json';a.click();
@@ -518,8 +539,10 @@ function importData(e){
     }catch(x){toast('Geçersiz yedek dosyası')}
   }).catch(()=>toast('Dosya okunamadı'));
 }
+let iosNotifState=null;
 function notifMode(){
   if(window.PatiAndroid&&window.PatiAndroid.notifState)return window.PatiAndroid.notifState();
+  if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.patiIOS)return iosNotifState||'default';
   try{
     if(!('Notification'in window))return'unsupported';
     return Notification.permission;
@@ -527,12 +550,14 @@ function notifMode(){
 }
 function askNotif(){
   if(window.PatiAndroid&&window.PatiAndroid.requestNotif){window.PatiAndroid.requestNotif();return}
+  if(iosPost('requestNotif'))return;
   try{
     const res=Notification.requestPermission();
     if(res&&res.then)res.then(()=>{updBanner();checkDue()}).catch(()=>{});
   }catch(e){toast('Bu tarayıcıda bildirim desteklenmiyor')}
 }
 window.onAndroidNotifChange=()=>{updBanner();checkDue()};
+window.onIOSNotifChange=st=>{iosNotifState=st;updBanner();checkDue()};
 function updBanner(){
   const b=$('#banner');if(!b)return;
   b.style.display=notifMode()==='default'?'flex':'none';
@@ -541,6 +566,7 @@ function sendNotif(title,body,id){
   if(window.PatiAndroid&&window.PatiAndroid.notify){
     try{window.PatiAndroid.notify(title,body,id);return true}catch(e){return false}
   }
+  if(iosPost('notify',{title,body,id:id||''}))return true;
   try{
     if('Notification'in window&&Notification.permission==='granted'){
       new Notification(title,{body});return true;
@@ -579,6 +605,8 @@ document.addEventListener('change',e=>{
   else if(fn==='readFoto')readFoto(e);
   else if(fn==='recTip')toggleRecWeight();
 });
+if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+iosPost('ready');
 render();checkDue();setInterval(checkDue,36e5);
 </script>
 </body>

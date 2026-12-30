@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f0f9ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1722" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pati Karne">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<title>Pati Karne</title>
+<style>
+:root{
+  --bg:#f0f9ff;--card:#fff;--ink:#0a2540;--mut:#4d6b86;--line:#d3e9f8;
+  --pri:#0b6fb8;--pri-s:#dff1ff;--gt:#0a2f52;
+  --ok:#0f9d58;--ok-s:#dcf8e8;--warn:#b45309;--warn-s:#fff0d4;--bad:#d92d46;--bad-s:#ffe1e6;
+  --grad:linear-gradient(135deg,#cdeeff,#92d2ff);
+  --sh:0 1px 2px rgba(15,23,42,.05),0 4px 16px rgba(15,23,42,.04);
+  --prof-sh:0 8px 24px rgba(80,170,240,.25);
+  --prof-chip:rgba(255,255,255,.68);
+  --ki1:#ffd3da;--ki2:#ffe3b0;--ki3:#c4e7ff;--ki4:#bff1d7;--ki-ink:#0a2f52;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0b1722;--card:#12202e;--ink:#e6f3ff;--mut:#8fb0c8;--line:#1f3548;
+  --pri:#7fd0ff;--pri-s:#143248;--gt:#eaf6ff;
+  --ok:#4ade80;--ok-s:#12301d;--warn:#fbbf24;--warn-s:#33270f;--bad:#f87171;--bad-s:#3a1717;
+  --grad:linear-gradient(135deg,#1d5278,#163e5c);
+  --sh:none;--prof-sh:none;--prof-chip:rgba(255,255,255,.14);
+  --ki1:#4a1d26;--ki2:#453114;--ki3:#163954;--ki4:#153d29;--ki-ink:#e6f3ff;
+}}
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:0;background:none;color:inherit;font-size:inherit}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:260px 1fr}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 8px 16px}
+.brand .lg{width:34px;height:34px;border-radius:10px;background:var(--grad);color:var(--gt);display:grid;place-items:center}
+.brand .lg svg{stroke:var(--gt)}
+.sec{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:14px 10px 6px}
+.item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;color:var(--mut);font-weight:500;text-align:left;position:relative}
+.item:hover{background:var(--bg)}
+.item.on{background:var(--grad);color:var(--gt);font-weight:600}
+.ava{width:28px;height:28px;border-radius:50%;background:var(--grad);color:var(--gt);display:grid;place-items:center;font-weight:700;font-size:12px;overflow:hidden;flex:none}
+.ava img{width:100%;height:100%;object-fit:cover}
+.grow{flex:1}
+main{padding:28px 32px 40px;max-width:1040px;width:100%}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.head h1{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.head p{color:var(--mut);margin-top:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.btn:hover{border-color:var(--mut)}
+.btn.p{background:var(--grad);border-color:transparent;color:var(--gt);box-shadow:0 4px 12px rgba(80,170,240,.25)}
+.btn.d{background:var(--bad);border-color:var(--bad);color:#fff}
+@media(prefers-color-scheme:dark){.btn.d{color:#2b070a}}
+.btn.s{padding:6px 10px;font-size:13px}
+.ibtn{padding:6px;border-radius:8px;color:var(--mut)}.ibtn:hover{background:var(--bg);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{padding:16px}.kpi small{color:var(--mut);font-weight:600;display:block}
+.kpi .ki{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--ki-ink);margin-bottom:8px}
+.kpi.c1 .ki{background:var(--ki1)}.kpi.c2 .ki{background:var(--ki2)}.kpi.c3 .ki{background:var(--ki3)}.kpi.c4 .ki{background:var(--ki4)}
+.kpi b{display:block;font-size:24px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.card h2{font-size:15px;font-weight:700;padding:16px 18px 0}
+.card .sub{color:var(--mut);padding:2px 18px 0;font-size:12.5px}
+.prof{background:var(--grad);color:var(--gt);border:0;box-shadow:var(--prof-sh);display:flex;gap:18px;align-items:center;padding:20px;margin-bottom:18px}
+.prof h2{color:var(--gt);padding:0;font-size:22px}
+.prof .badge{background:var(--prof-chip);color:var(--gt);border-color:transparent}
+.prof .badge.ok{background:var(--ok-s);color:var(--ok)}.prof .badge.warn{background:var(--warn-s);color:var(--warn)}.prof .badge.bad{background:var(--bad-s);color:var(--bad)}
+.prof .btn{background:var(--prof-chip);color:var(--gt);border-color:transparent}
+.photo{width:84px;height:84px;border-radius:20px;background:var(--prof-chip);color:var(--gt);display:grid;place-items:center;font-size:30px;font-weight:700;overflow:hidden;flex:none}
+.photo img{width:100%;height:100%;object-fit:cover}
+.w-ic{width:76px;height:76px;border-radius:20px;background:var(--pri-s);color:var(--pri);display:grid;place-items:center;margin:0 auto 14px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--mut)}
+.badge.ok{background:var(--ok-s);color:var(--ok);border-color:transparent}.badge.warn{background:var(--warn-s);color:var(--warn);border-color:transparent}.badge.bad{background:var(--bad-s);color:var(--bad);border-color:transparent}
+.nav-dot{padding:0 6px;font-size:11px;line-height:17px;border-radius:999px;background:var(--bad-s);color:var(--bad);font-weight:700}
+.list{padding:10px 8px 8px}
+.row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px}
+.row:hover{background:var(--bg)}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--pri-s);color:var(--pri)}
+.row .b{flex:1;min-width:0}.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .s{color:var(--mut);font-size:12.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.row .acts-r{display:flex;align-items:center;gap:2px;flex:none}
+.chk{width:24px;height:24px;border-radius:50%;border:1.8px solid var(--line);display:grid;place-items:center;flex:none;color:transparent}
+.chk svg{width:13px;height:13px;stroke-width:3}.chk:hover{border-color:var(--ok);color:var(--ok)}
+.empty{text-align:center;color:var(--mut);padding:28px 10px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.fl{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500;color:var(--mut)}
+.fl.on{background:var(--grad);color:var(--gt);border-color:transparent;font-weight:600}
+.sug{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 18px}
+.sug .btn{font-weight:500}
+.info{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;padding:18px}
+.info dt{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.info dd{margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.note{color:var(--mut);font-size:12px;margin-top:22px;text-align:center}
+.note-link{color:var(--pri);font-size:12px;font-weight:600;text-decoration:underline;margin-top:6px;display:inline-block}
+.banner{display:none;align-items:center;gap:10px;background:var(--pri-s);color:var(--pri);padding:10px 14px;border-radius:10px;margin-bottom:16px;font-weight:500}
+.mbar{display:none}
+.mdl{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:100%;max-width:560px;margin:0 auto 24px;box-shadow:var(--sh)}
+.dh{padding:18px 20px;border-bottom:1px solid var(--line);font-size:16px;font-weight:700}
+.db{padding:18px 20px}.df{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+label{display:block;font-size:12.5px;font-weight:600;margin-bottom:14px}
+input,select,textarea{display:block;width:100%;margin-top:6px;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:400}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:transparent}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.seg{display:flex;gap:8px;margin-bottom:14px}.seg label{flex:1;margin:0}.seg input{display:none}
+.seg span{display:block;text-align:center;padding:10px;border-radius:9px;border:1px solid var(--line);cursor:pointer;font-weight:600;color:var(--mut)}
+.seg input:checked+span{border-color:var(--pri);background:var(--pri-s);color:var(--pri)}
+.fprev{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.fprev .thumb{width:54px;height:54px;border-radius:14px;background:var(--pri-s);color:var(--pri);display:grid;place-items:center;overflow:hidden;flex:none}
+.fprev .thumb img{width:100%;height:100%;object-fit:cover}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:99;font-weight:500;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hide-d{display:none}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block;padding:24px;color:#000;background:#fff}#print table{width:100%;border-collapse:collapse;margin-top:14px}#print td,#print th{border:1px solid #999;padding:6px 8px;text-align:left;font-size:12px}#print h1{font-size:22px}}
+@media(max-width:860px){
+  .app{display:block}
+  .side{position:sticky;top:0;height:auto;flex-direction:row;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;border-right:0;border-bottom:1px solid var(--line);z-index:20;justify-content:space-around;overflow:visible}
+  .side.empty-side{display:none}
+  .side .brand,.side .sec,.side .petlist,.side .tools,.side .grow{display:none}
+  .side .item{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;justify-content:center;align-items:center;text-align:center}
+  .side .nav-dot{position:absolute;top:2px;right:calc(50% - 22px)}
+  main{padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+  .side:not(.empty-side) + main{padding-top:16px}
+  input,select,textarea{font-size:16px}
+  .mbar{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;scrollbar-width:none}
+  .mbar::-webkit-scrollbar{display:none}
+  .mbar .fl{display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}
+  .prof{flex-direction:column;align-items:flex-start}.info{grid-template-columns:1fr}
+  .head h1{font-size:20px}
+  .hide-m{display:none}
+  .hide-d{display:inline-flex}
+}
+button,a,label{-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<div id="print"></div>
+
+<script>
+const I={
+home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/>',
+bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+print:'<path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
+down:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',
+up:'<path d="M12 15V3m0 0L8 7m4-4 4 4M4 21h16"/>',
+asi:'<path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3a1 1 0 0 1-.7.3H5v-3a1 1 0 0 1 .3-.7L15.5 5.5M11 6l7 7M7 16l3 3"/>',
+parazit:'<path d="M8 2l1.9 1.9M16 2l-1.9 1.9M9 7.1V6a3 3 0 0 1 6 0v1.1"/><path d="M12 20a6 6 0 0 1-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3a6 6 0 0 1-6 6z"/><path d="M12 20v-9M6 13H2M22 13h-4M6 17l-3 2M18 17l3 2"/>',
+veteriner:'<path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="12" r="2"/>',
+ilac:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/>',
+kilo:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 9a5 5 0 0 1 8 0M12 13l2-3"/>',
+diger:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+check:'<path d="m5 12 5 5 9-10"/>',
+undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+paw:'<circle cx="5.5" cy="11" r="2"/><circle cx="9.5" cy="6" r="2"/><circle cx="14.5" cy="6" r="2"/><circle cx="18.5" cy="11" r="2"/><path d="M12 12c-3 0-6 3-6 6 0 2 2 3 4 2 1-.5 1.5-.5 2-.5s1 0 2 .5c2 1 4 0 4-2 0-3-3-6-6-6z"/>',
+alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
+};
+const ic=n=>`<svg viewBox="0 0 24 24">${I[n]||''}</svg>`;
+const TY={asi:'Aşı',parazit:'Parazit',veteriner:'Veteriner',ilac:'İlaç',kilo:'Kilo',diger:'Not'};
+const PRE={
+  kedi:[['asi','Karma aşı',365],['asi','Kuduz aşısı',365],['asi','Lösemi (FeLV) aşısı',365],['parazit','İç parazit',90],['parazit','Dış parazit',30]],
+  kopek:[['asi','Karma aşı',365],['asi','Kuduz aşısı',365],['asi','Bronşin (öksürük) aşısı',365],['parazit','İç parazit',90],['parazit','Dış parazit',30]]
+};
+const SAFE_IMG=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+const safeImg=u=>typeof u==='string'&&SAFE_IMG.test(u)?u:null;
+
+const KEY='patiKarne.v2';
+function loadDb(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('patiKarne.v1')||'null')}catch(e){}
+  if(!d||typeof d!=='object')d={};
+  const pets=Array.isArray(d.pets)?d.pets.filter(x=>x&&typeof x==='object'&&x.id).map(x=>({...x,foto:safeImg(x.foto)})):[];
+  const records=Array.isArray(d.records)?d.records.filter(x=>x&&typeof x==='object'&&x.id):[];
+  const reminders=Array.isArray(d.reminders)?d.reminders.filter(x=>x&&typeof x==='object'&&x.id):[];
+  return {pets,records,reminders};
+}
+let db=loadDb();
+let cur=db.pets[0]?db.pets[0].id:null,tab='panel',flt='hepsi',modalOpen=false;
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));return true}
+  catch(e){toast('Depolama alanı dolu, değişiklik kaydedilemedi');return false}
+}
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return iso(d)};
+function addMonths(s,m){
+  const [y,mo,da]=s.split('-').map(Number);
+  const tot=(mo-1)+m,ny=y+Math.floor(tot/12),nm=((tot%12)+12)%12;
+  const last=new Date(ny,nm+1,0).getDate();
+  return iso(new Date(ny,nm,Math.min(da,last)));
+}
+const days=d=>d?Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5):0;
+const fmt=d=>d?new Date(d+'T00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'}):'—';
+const pet=()=>db.pets.find(p=>p.id===cur);
+function age(b){
+  if(!b)return'';
+  const bd=new Date(b+'T00:00'),now=new Date(today()+'T00:00');
+  if(isNaN(bd)||bd>now)return'';
+  const diffDays=Math.round((now-bd)/864e5);
+  if(diffDays===0)return'Yeni doğan';
+  if(diffDays<7)return diffDays+' günlük';
+  let m=(now.getFullYear()-bd.getFullYear())*12+(now.getMonth()-bd.getMonth());
+  if(now.getDate()<bd.getDate())m--;
+  if(m<1)return Math.max(1,Math.floor(diffDays/7))+' haftalık';
+  if(m<12)return m+' aylık';
+  const y=Math.floor(m/12),rm=m%12;
+  return y<3&&rm?`${y} yaş ${rm} aylık`:`${y} yaşında`;
+}
+const tr=p=>p.tur==='kedi'?'Kedi':'Köpek';
+let toastTimer=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
+const avatar=p=>{const f=safeImg(p.foto);return f?`<img src="${esc(f)}" alt="">`:esc((p.ad||'?')[0].toUpperCase())};
+
+function syncWeight(petId){
+  const p=db.pets.find(x=>x.id===petId);if(!p)return;
+  const ws=db.records.filter(r=>r.pet===petId&&r.tip==='kilo'&&r.deger!==''&&r.deger!=null&&!isNaN(+r.deger))
+    .sort((a,b)=>(b.tarih||'').localeCompare(a.tarih||''));
+  if(ws.length)p.kilo=String(ws[0].deger);
+}
+
+function side(){
+  const nav=[['panel','home','Panel'],['karne','book','Karne'],['hatirlat','bell','Hatırlatıcılar'],['profil','user','Profil']];
+  const od=cur?db.reminders.filter(r=>r.pet===cur&&!r.bitti&&days(r.tarih)<0).length:0;
+  const s=$('#side');
+  s.classList.toggle('empty-side',!cur);
+  s.innerHTML=`<div class="brand"><div class="lg">${ic('paw')}</div>Pati Karne</div>
+  ${cur?`<div class="sec">Menü</div>`:''}
+  ${cur?nav.map(n=>`<button class="item ${tab===n[0]?'on':''}" data-a="tab|${n[0]}">${ic(n[1])}<span>${n[2]}</span>${n[0]==='hatirlat'&&od?`<span class="nav-dot">${od}</span>`:''}</button>`).join(''):''}
+  <div class="sec petlist">Evcil hayvanlar</div>
+  <div class="petlist">${db.pets.map(p=>`<button class="item ${p.id===cur?'on':''}" data-a="cur|${p.id}"><span class="ava">${avatar(p)}</span>${esc(p.ad)}</button>`).join('')}
+  <button class="item" data-a="petForm">${ic('plus')}Hayvan ekle</button></div>
+  <div class="grow"></div>
+  <div class="tools"><button class="item" data-a="exportData">${ic('down')}Yedekle</button>
+  <label class="item" style="margin:0;font-weight:500;cursor:pointer">${ic('up')}Yedekten yükle<input type="file" accept=".json" hidden data-ch="importData"></label></div>`;
+}
+function render(){
+  modalOpen=false;
+  side();
+  const p=pet(),m=$('#main');
+  const mb=db.pets.length<2?'':`<div class="mbar">${db.pets.map(x=>`<button class="fl ${x.id===cur?'on':''}" data-a="cur|${x.id}">${esc(x.ad)}</button>`).join('')}</div>`;
+  if(!p){m.innerHTML=`<div class="card empty" style="padding:52px 20px;max-width:520px;margin:32px auto"><div class="w-ic">${ic('paw').replace('<svg','<svg style="width:36px;height:36px"')}</div><h2 style="padding:0;color:var(--ink);font-size:20px">Pati Karne'ye hoş geldiniz</h2><p style="margin:6px 0 18px">Aşı, parazit ve veteriner takibini tek yerden yönetin.</p><button class="btn p" data-a="petForm">${ic('plus')}İlk evcil hayvanı ekle</button></div><p class="note">Verileriniz yalnızca bu cihazda saklanır.<br><button class="note-link" data-a="aboutDlg">Gizlilik politikası ve hakkında</button></p>`;return}
+  const T={panel:['Panel',`${esc(p.ad)} için genel sağlık durumu`],karne:['Sağlık karnesi','Tüm aşı, tedavi ve ölçüm kayıtları'],hatirlat:['Hatırlatıcılar','Yaklaşan ve geciken işlemler'],profil:['Profil','Kimlik ve veteriner bilgileri']}[tab];
+  const actions=tab==='hatirlat'
+    ?`<button class="btn p" data-a="remForm">${ic('plus')}Hatırlatıcı</button>`
+    :`${tab==='panel'?`<button class="btn hide-d" data-a="petForm">${ic('plus')}Yeni dost</button>`:''}<button class="btn hide-m" data-a="printCard">${ic('print')}Yazdır</button><button class="btn p" data-a="recForm">${ic('plus')}Kayıt ekle</button>`;
+  m.innerHTML=`${mb}<div class="banner" id="banner">${ic('bell')}<span class="grow">Hatırlatıcı bildirimleri kapalı.</span><button class="btn s" data-a="askNotif">Etkinleştir</button></div>
+  <div class="head"><div><h1>${T[0]}</h1><p>${T[1]}</p></div><div class="acts">${actions}</div></div>`+({panel,karne,hatirlat,profil}[tab])(p)+`<p class="note">Bu uygulama bilgilendirme amaçlıdır; tedavi ve aşı takvimi için veterinerinize danışın.<br><button class="note-link" data-a="aboutDlg">Gizlilik politikası ve hakkında</button></p>`;
+  updBanner();
+}
+const stat=r=>{const d=days(r.tarih);return d<0?['bad',`${-d} gün gecikti`]:d===0?['warn','Bugün']:d<=14?['warn',`${d} gün kaldı`]:['ok',`${d} gün kaldı`]};
+const TC={asi:'#c4e7ff,#9fd6ff',parazit:'#c3f2d9,#9ee6bf',veteriner:'#ffd3da,#ffb9c4',ilac:'#f3d4f7,#e5b5ee',kilo:'#ffe3b0,#ffd184',diger:'#dde7ef,#c5d3df'};
+const iconFor=t=>`<div class="ico" style="background:linear-gradient(135deg,${TC[t]||TC.diger});color:#0a2f52">${ic(t||'cal')}</div>`;
+function remRow(r){
+  const s=stat(r);
+  return `<div class="row"><button class="chk" title="Tamamlandı" data-a="doneRem|${r.id}">${ic('check')}</button><div class="b"><div class="t">${esc(r.baslik)}</div><div class="s"><span>${fmt(r.tarih)}${r.tekrar?' · tekrarlı':''}</span><span class="badge ${s[0]}" style="padding:1px 8px;font-size:11.5px">${s[1]}</span></div></div><div class="acts-r"><button class="ibtn" data-a="remForm|${r.id}" title="Düzenle">${ic('edit')}</button><button class="ibtn" data-a="del|reminders|${r.id}" title="Sil">${ic('trash')}</button></div></div>`;
+}
+function panel(p){
+  const R=db.records.filter(r=>r.pet===p.id),rm=db.reminders.filter(r=>r.pet===p.id&&!r.bitti).sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||''));
+  const od=rm.filter(r=>days(r.tarih)<0).length,soon=rm.filter(r=>{const d=days(r.tarih);return d>=0&&d<=30}).length;
+  const last=R.filter(r=>r.tip==='asi').sort((a,b)=>(b.tarih||'').localeCompare(a.tarih||''))[0];
+  const ws=R.filter(r=>r.tip==='kilo'&&r.deger!==''&&r.deger!=null&&!isNaN(+r.deger)).sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||''));
+  const state=od?['bad','Dikkat gerekiyor']:soon?['warn','Yaklaşan işlem var']:['ok','Güncel'];
+  let kn=0;const k=(c,i,l,v)=>`<div class="card kpi ${c} c${++kn}"><div class="ki">${ic(i)}</div><small>${l}</small><b>${v}</b></div>`;
+  const ag=age(p.dogum);
+  return `<div class="card prof"><div class="photo">${avatar(p)}</div><div class="grow"><h2>${esc(p.ad)}</h2><div class="meta"><span class="badge">${tr(p)}${p.irk?' · '+esc(p.irk):''}</span>${ag?`<span class="badge">${ag}</span>`:''}${p.kilo?`<span class="badge">${esc(p.kilo)} kg</span>`:''}<span class="badge ${state[0]}">${state[1]}</span></div></div><button class="btn s" data-a="petForm|${p.id}">${ic('edit')}Düzenle</button></div>
+  <div class="kpis">${k(od?'bad':'','alert','Geciken',od)}${k(soon?'warn':'','cal','30 gün içinde',soon)}${k('','asi','Son aşı',last?fmt(last.tarih).replace(/ \d{4}$/,''):'—')}${k('','kilo','Güncel kilo',p.kilo?esc(p.kilo)+' kg':'—')}</div>
+  <div class="cols"><div><div class="card"><h2>Yaklaşan işlemler</h2><div class="list">${rm.slice(0,5).map(remRow).join('')||'<div class="empty">Bekleyen hatırlatıcı yok.</div>'}</div></div>
+  ${ws.length>1?`<div class="card" style="margin-top:18px"><h2>Kilo geçmişi</h2><div class="pad">${chart(ws.slice(-8))}</div></div>`:''}</div>
+  <div class="card" style="align-self:start"><h2>Hızlı kayıt</h2><p class="sub">${tr(p)} için sık kullanılan işlemler. Tarih ve sonraki işlem otomatik önerilir.</p><div class="sug">${PRE[p.tur||'kedi'].map((x,i)=>`<button class="btn s" data-a="recForm||${i}">${ic(x[0])}${x[1]}</button>`).join('')}</div></div></div>`;
+}
+function chart(ws){
+  const v=ws.map(w=>+w.deger),mn=Math.min(...v),mx=Math.max(...v),flat=mn===mx,r=flat?1:(mx-mn),W=400,H=150;
+  const pts=ws.map((w,i)=>[34+i*(W-68)/(ws.length-1),flat?H/2:H-34-((+w.deger-mn)/r)*(H-70)]);
+  const step=ws.length>5?2:1;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;stroke-width:1">
+  <line x1="20" y1="${H-24}" x2="${W-20}" y2="${H-24}" stroke="var(--line)" stroke-width="1"/>
+  <polyline fill="none" stroke="var(--pri)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>
+  ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--card)" stroke="var(--pri)" stroke-width="2.5"/><text x="${p[0]}" y="${p[1]-10}" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)" stroke="none">${v[i]}</text>${i%step===0||i===ws.length-1?`<text x="${p[0]}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--mut)" stroke="none">${ws[i].tarih?new Date(ws[i].tarih+'T00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):''}</text>`:''}`).join('')}</svg>`;
+}
+function karne(p){
+  const all=db.records.filter(r=>r.pet===p.id).sort((a,b)=>(b.tarih||'').localeCompare(a.tarih||''));
+  const rs=flt==='hepsi'?all:all.filter(r=>r.tip===flt);
+  return `<div class="filters">${['hepsi',...Object.keys(TY)].map(k=>`<button class="fl ${flt===k?'on':''}" data-a="flt|${k}">${k==='hepsi'?'Tümü':TY[k]}</button>`).join('')}</div>
+  <div class="card"><div class="list">${rs.map(r=>`<div class="row">${iconFor(r.tip)}<div class="b"><div class="t">${esc(r.baslik||TY[r.tip])}${r.tip==='kilo'&&r.deger!==''&&r.deger!=null?' · '+esc(r.deger)+' kg':''}</div><div class="s">${TY[r.tip]} · ${fmt(r.tarih)}${r.sonraki?' · sonraki: '+fmt(r.sonraki):''}${r.not?' · '+esc(r.not):''}</div></div><button class="ibtn" data-a="recForm|${r.id}" title="Düzenle">${ic('edit')}</button><button class="ibtn" data-a="del|records|${r.id}" title="Sil">${ic('trash')}</button></div>`).join('')||'<div class="empty">Bu filtrede kayıt yok.</div>'}</div></div>`;
+}
+function hatirlat(p){
+  const all=db.reminders.filter(r=>r.pet===p.id),a=all.filter(r=>!r.bitti).sort((x,y)=>(x.tarih||'').localeCompare(y.tarih||'')),d=all.filter(r=>r.bitti).sort((x,y)=>(y.tarih||'').localeCompare(x.tarih||'')).slice(0,20);
+  return `<div class="card"><div class="list">${a.map(remRow).join('')||'<div class="empty">Bekleyen hatırlatıcı yok.</div>'}</div></div>
+  ${d.length?`<div class="sec" style="padding-left:2px">Tamamlananlar</div><div class="card"><div class="list">${d.map(r=>`<div class="row" style="opacity:.72"><div class="ico" style="background:var(--ok-s);color:var(--ok)">${ic('check')}</div><div class="b"><div class="t" style="text-decoration:line-through">${esc(r.baslik)}</div><div class="s">${fmt(r.tarih)}</div></div><button class="ibtn" data-a="undoRem|${r.id}" title="Geri al">${ic('undo')}</button><button class="ibtn" data-a="del|reminders|${r.id}" title="Sil">${ic('trash')}</button></div>`).join('')}</div></div>`:''}`;
+}
+function profil(p){
+  const d=(l,v)=>`<div><dt>${l}</dt><dd>${v?esc(v):'—'}</dd></div>`;
+  const ag=age(p.dogum);
+  return `<div class="card"><dl class="info">${d('Ad',p.ad)}${d('Tür',tr(p))}${d('Irk',p.irk)}${d('Cinsiyet',p.cins)}${d('Doğum tarihi',p.dogum?fmt(p.dogum)+(ag?' ('+ag+')':''):'')}${d('Kısırlaştırma',p.kisir)}${d('Çip numarası',p.chip)}${d('Kilo',p.kilo?p.kilo+' kg':'')}${d('Veteriner',p.vet)}${d('Veteriner telefon',p.vetTel)}${d('Alerjiler',p.alerji)}${d('Notlar',p.notlar)}</dl><div class="df"><button class="btn" style="color:var(--bad)" data-a="delPet|${p.id}">${ic('trash')}Evcil hayvanı sil</button><button class="btn" data-a="petForm|${p.id}">${ic('edit')}Düzenle</button></div></div>`;
+}
+let yesFn=null;
+function askDel(title,text,fn){
+  yesFn=fn;modalOpen=true;
+  $('#main').innerHTML=`<div class="mdl" style="margin-top:8vh;text-align:center"><div class="db" style="padding:28px 22px 10px"><div class="ico" style="margin:0 auto 14px;width:56px;height:56px;border-radius:16px;background:var(--bad-s);color:var(--bad)">${ic('alert').replace('<svg','<svg style="width:28px;height:28px"')}</div><h2 style="padding:0;font-size:18px">${title}</h2><p style="color:var(--mut);margin-top:8px">${text}</p></div><div class="df" style="justify-content:center;border:0;padding-bottom:22px"><button type="button" class="btn" data-a="closeDlg">Vazgeç</button><button type="button" class="btn d" data-a="confirmYes">Evet, sil</button></div></div>`;
+  window.scrollTo(0,0);try{$('#main').scrollIntoView()}catch(x){}
+}
+function confirmYes(){const f=yesFn;yesFn=null;if(f)f()}
+function del(k,id){
+  askDel('Silmek istediğinize emin misiniz?','Bu kayıt kalıcı olarak silinecek.',()=>{
+    const item=db[k].find(x=>x.id===id);
+    db[k]=db[k].filter(x=>x.id!==id);
+    if(k==='records'&&item&&item.tip==='kilo')syncWeight(item.pet);
+    if(save()){render();toast('Silindi')}else render();
+  });
+}
+function delPet(id){
+  const p=db.pets.find(x=>x.id===id);
+  askDel('Evcil hayvanı silmek istediğinize emin misiniz?',`<b>${esc(p?p.ad:'')}</b> ve tüm sağlık kayıtları ile hatırlatıcıları kalıcı olarak silinecek.`,()=>{
+    db.pets=db.pets.filter(x=>x.id!==id);
+    ['records','reminders'].forEach(k=>db[k]=db[k].filter(r=>r.pet!==id));
+    cur=db.pets[0]?db.pets[0].id:null;
+    if(save()){render();toast('Evcil hayvan silindi')}else render();
+  });
+}
+function doneRem(id){
+  const r=db.reminders.find(x=>x.id===id);if(!r)return;
+  r.bitti=true;
+  if(r.tekrar&&r.tarih){
+    let next;
+    if(r.tekrar==='hafta')next=addDays(r.tarih,7);
+    else if(r.tekrar==='ay')next=addMonths(r.tarih,1);
+    else next=addMonths(r.tarih,12);
+    db.reminders.push({...r,id:uid(),bitti:false,tarih:next,bildirildi:false});
+  }
+  if(save()){render();toast('Tamamlandı')}else render();
+}
+function undoRem(id){
+  const r=db.reminders.find(x=>x.id===id);if(!r)return;
+  r.bitti=false;r.bildirildi=false;
+  if(save()){render();toast('Hatırlatıcı geri alındı')}else render();
+}
+const F=(l,n,t,v,x)=>`<label>${l}<input name="${n}" type="${t||'text'}" value="${esc(v)}" ${x||''}></label>`;
+const SEL=(l,n,o,v,x)=>`<label>${l}<select name="${n}" ${x||''}>${o.map(z=>`<option value="${z[0]}" ${z[0]===v?'selected':''}>${z[1]}</option>`).join('')}</select></label>`;
+function openDlg(title,body,onOk,extra){
+  modalOpen=true;
+  $('#main').innerHTML=`<form class="mdl" id="form" autocomplete="off"><div class="dh">${title}</div><div class="db">${body}</div><div class="df">${extra||''}<span class="grow" style="flex:1"></span><button type="button" class="btn" data-a="closeDlg">Vazgeç</button><button type="submit" class="btn p" id="subBtn">Kaydet</button></div></form>`;
+  $('#form').onsubmit=e=>{
+    e.preventDefault();
+    if(photoBusy){toast('Fotoğraf işleniyor, lütfen bekleyin');return}
+    const d=Object.fromEntries(new FormData($('#form')));
+    Object.keys(d).forEach(k=>{if(typeof d[k]==='string')d[k]=d[k].trim()});
+    onOk(d);
+  };
+  window.scrollTo(0,0);try{$('#main').scrollIntoView()}catch(x){}
+}
+function closeDlg(){render()}
+
+let tmpFoto=null,photoBusy=false;
+function updPhotoPrev(){
+  const th=$('#fthumb'),rm=$('#fclear');
+  if(!th)return;
+  th.innerHTML=tmpFoto?`<img src="${esc(tmpFoto)}" alt="">`:ic('paw');
+  if(rm)rm.hidden=!tmpFoto;
+}
+function clearFoto(){tmpFoto=null;const inp=$('#fotoInp');if(inp)inp.value='';updPhotoPrev()}
+function readFoto(e){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  photoBusy=true;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const c=document.createElement('canvas'),s=Math.min(1,256/Math.max(img.width,img.height));
+        c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        tmpFoto=c.toDataURL('image/jpeg',.8);
+        updPhotoPrev();
+      }catch(err){toast('Fotoğraf işlenemedi')}
+      photoBusy=false;
+    };
+    img.onerror=()=>{photoBusy=false;toast('Fotoğraf okunamadı')};
+    img.src=fr.result;
+  };
+  fr.onerror=()=>{photoBusy=false;toast('Fotoğraf okunamadı')};
+  fr.readAsDataURL(f);
+}
+function petForm(id){
+  const p=db.pets.find(x=>x.id===id)||{tur:'kedi'};tmpFoto=safeImg(p.foto);photoBusy=false;
+  openDlg(id?'Bilgileri düzenle':'Yeni evcil hayvan',
+    `<div class="seg"><label><input type="radio" name="tur" value="kedi" ${p.tur!=='kopek'?'checked':''}><span>Kedi</span></label><label><input type="radio" name="tur" value="kopek" ${p.tur==='kopek'?'checked':''}><span>Köpek</span></label></div>`+
+    `<div class="fprev"><div class="thumb" id="fthumb"></div><div class="grow"><label style="margin:0">Fotoğraf<input id="fotoInp" type="file" accept="image/*" data-ch="readFoto"></label></div><button type="button" class="btn s" id="fclear" style="color:var(--bad)" data-a="clearFoto" hidden>Kaldır</button></div>`+
+    F('Ad *','ad','text',p.ad,'required maxlength="60"')+`<div class="g2">${F('Irk','irk','text',p.irk,'maxlength="60"')}${SEL('Cinsiyet','cins',[['','Seçin'],['Erkek','Erkek'],['Dişi','Dişi']],p.cins||'')}${F('Doğum tarihi','dogum','date',p.dogum,`max="${today()}"`)}${F('Kilo (kg)','kilo','number',p.kilo,'step="0.1" min="0" max="200"')}${SEL('Kısırlaştırma','kisir',[['','Belirtilmedi'],['Evet','Evet'],['Hayır','Hayır']],p.kisir||'')}${F('Çip no','chip','text',p.chip,'maxlength="40"')}${F('Veteriner','vet','text',p.vet,'maxlength="80"')}${F('Veteriner tel.','vetTel','tel',p.vetTel,'maxlength="30"')}</div>`+
+    `<label>Alerjiler<input name="alerji" value="${esc(p.alerji)}" maxlength="200"></label><label>Notlar<textarea name="notlar" rows="2" maxlength="500">${esc(p.notlar)}</textarea></label>`,
+    d=>{
+      if(!d.ad){toast('Lütfen bir ad girin');return}
+      if(d.kilo&&(+d.kilo<0||+d.kilo>200)){toast('Geçerli bir kilo girin');return}
+      d.foto=tmpFoto;
+      if(id)Object.assign(p,d);else{d.id=uid();db.pets.push(d);cur=d.id;tab='panel'}
+      if(save()){render();toast(id?'Bilgiler güncellendi':'Evcil hayvan eklendi')}
+    },
+    id?`<button type="button" class="btn s" style="color:var(--bad)" data-a="delPet|${id}">Sil</button>`:'');
+  updPhotoPrev();
+}
+function toggleRecWeight(){
+  const sel=$('#form select[name=tip]'),wrap=$('#wWrap'),inp=$('#wInp');
+  if(!sel||!wrap||!inp)return;
+  const isW=sel.value==='kilo';
+  wrap.hidden=!isW;
+  inp.required=isW;
+  if(!isW)inp.value='';
+}
+function recForm(id,pre){
+  const curPet=pet();if(!curPet)return;
+  const pr=pre!=null?PRE[curPet.tur||'kedi'][Number(pre)]:null;
+  const r=id?db.records.find(x=>x.id===id):pr?{tip:pr[0],baslik:pr[1],tarih:today(),sonraki:addDays(today(),pr[2])}:{tip:'asi',tarih:today()};
+  if(!r)return;
+  openDlg(id?'Kaydı düzenle':'Yeni kayıt',
+    SEL('Tür','tip',Object.entries(TY),r.tip,'data-ch="recTip"')+
+    F('Başlık (ör. Karma aşı)','baslik','text',r.baslik,'maxlength="100"')+
+    F('Tarih *','tarih','date',r.tarih,'required')+
+    `<div id="wWrap">${F('Kilo (kg) *','deger','number',r.deger,'id="wInp" step="0.1" min="0.1" max="200"')}</div>`+
+    F('Sonraki tarih (hatırlatıcı oluşturur)','sonraki','date',r.sonraki)+
+    `<label>Not<textarea name="not" rows="2" maxlength="500">${esc(r.not)}</textarea></label>`,
+    d=>{
+      if(!d.tarih){toast('Lütfen tarih seçin');return}
+      if(d.tip==='kilo'){
+        if(!d.deger||+d.deger<=0||+d.deger>200){toast('Geçerli bir kilo girin');return}
+      }else{d.deger=''}
+      const prevSonraki=id?r.sonraki:'';
+      if(id)Object.assign(r,d);else{d.id=uid();d.pet=cur;db.records.push(d)}
+      const recId=id||d.id;
+      if(d.tip==='kilo')syncWeight(cur);
+      const linked=db.reminders.find(x=>x.recId===recId&&!x.bitti);
+      const remTitle=TY[d.tip]+(d.baslik?': '+d.baslik:'');
+      if(d.sonraki){
+        if(linked){linked.tarih=d.sonraki;linked.baslik=remTitle;linked.bildirildi=false}
+        else if(!id||d.sonraki!==prevSonraki){db.reminders.push({id:uid(),pet:cur,recId,baslik:remTitle,tarih:d.sonraki,tekrar:''})}
+      }else if(linked){
+        db.reminders=db.reminders.filter(x=>x.id!==linked.id);
+      }
+      if(save()){render();checkDue();toast(id?'Kayıt güncellendi':'Kayıt eklendi')}
+    });
+  toggleRecWeight();
+}
+function remForm(id){
+  const r=id?db.reminders.find(x=>x.id===id):{baslik:'',tarih:today(),tekrar:''};
+  if(!r)return;
+  openDlg(id?'Hatırlatıcıyı düzenle':'Yeni hatırlatıcı',
+    F('Başlık *','baslik','text',r.baslik,'required maxlength="100"')+
+    F('Tarih *','tarih','date',r.tarih,'required')+
+    SEL('Tekrar','tekrar',[['','Tekrarlama'],['hafta','Her hafta'],['ay','Her ay'],['yil','Her yıl']],r.tekrar||''),
+    d=>{
+      if(!d.baslik){toast('Lütfen başlık girin');return}
+      if(!d.tarih){toast('Lütfen tarih seçin');return}
+      if(id){Object.assign(r,d);r.bildirildi=false}
+      else{d.id=uid();d.pet=cur;db.reminders.push(d)}
+      if(save()){render();checkDue();toast(id?'Hatırlatıcı güncellendi':'Hatırlatıcı eklendi')}
+    });
+}
+function iosPost(action,payload){
+  try{
+    if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.patiIOS){
+      window.webkit.messageHandlers.patiIOS.postMessage({action,...(payload||{})});
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+function printCard(){
+  const p=pet();if(!p)return;
+  const rs=db.records.filter(r=>r.pet===p.id).sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||''));
+  $('#print').innerHTML=`<h1>Evcil Hayvan Sağlık Karnesi</h1><p><b>${esc(p.ad)}</b> · ${tr(p)}${p.irk?' · '+esc(p.irk):''}${p.dogum?' · Doğum: '+fmt(p.dogum):''}${p.chip?' · Çip: '+esc(p.chip):''}</p>${p.vet?`<p>Veteriner: ${esc(p.vet)} ${esc(p.vetTel)}</p>`:''}${p.alerji?`<p>Alerjiler: ${esc(p.alerji)}</p>`:''}
+  <table><tr><th>Tarih</th><th>Tür</th><th>İşlem</th><th>Sonraki</th><th>Not</th></tr>${rs.map(r=>`<tr><td>${fmt(r.tarih)}</td><td>${TY[r.tip]||''}</td><td>${esc(r.baslik||TY[r.tip])}${r.tip==='kilo'&&r.deger?' · '+esc(r.deger)+' kg':''}</td><td>${fmt(r.sonraki)}</td><td>${esc(r.not)}</td></tr>`).join('')}</table>`;
+  if(window.PatiAndroid&&window.PatiAndroid.print)window.PatiAndroid.print();
+  else if(iosPost('print'))return;
+  else window.print();
+}
+function exportData(){
+  const txt=JSON.stringify(db,null,2);
+  if(window.PatiAndroid&&window.PatiAndroid.exportJson){window.PatiAndroid.exportJson(txt);return}
+  if(iosPost('exportJson',{json:txt}))return;
+  const a=document.createElement('a');
+  const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));
+  a.href=u;a.download='pati-karne-yedek.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+window.onAndroidExportResult=ok=>toast(ok?'Yedek kaydedildi':'Yedekleme iptal edildi');
+function aboutDlg(){
+  modalOpen=true;
+  $('#main').innerHTML=`<div class="mdl"><div class="dh">Gizlilik Politikası ve Hakkında</div><div class="db" style="display:grid;gap:12px">
+  <p><b>Pati Karne</b> · Sürüm 1.0.0</p>
+  <p style="color:var(--mut)"><b>Veri gizliliği:</b> Girdiğiniz tüm evcil hayvan bilgileri, fotoğraflar, sağlık kayıtları ve hatırlatıcılar yalnızca cihazınızda yerel olarak saklanır. Uygulama internet izni istemez; hiçbir kişisel veriyi toplamaz, sunucuya göndermez veya üçüncü taraflarla paylaşmaz. Reklam veya takip kodu içermez.</p>
+  <p style="color:var(--mut)"><b>Bildirim izni:</b> İsteğe bağlı olarak yalnızca yaklaşan aşı ve bakım hatırlatıcılarını göstermek için yerel bildirim izni kullanılır.</p>
+  <p style="color:var(--mut)"><b>Veri silme:</b> İstediğiniz zaman tek tek kayıtları, evcil hayvanları veya aşağıdaki düğmeyle tüm verileri cihazınızdan kalıcı olarak silebilirsiniz. Uygulamayı cihazınızdan kaldırdığınızda da tüm veriler silinir.</p>
+  <p style="color:var(--mut)"><b>Tıbbi uyarı:</b> Bu uygulama yalnızca kişisel takip ve bilgilendirme amaçlıdır. Teşhis, tedavi veya aşı takvimi için mutlaka veteriner hekiminize danışın.</p>
+  </div><div class="df">${db.pets.length?`<button type="button" class="btn s" style="color:var(--bad)" data-a="wipeAll">${ic('trash')}Tüm verileri sil</button>`:''}<span class="grow" style="flex:1"></span><button type="button" class="btn p" data-a="closeDlg">Kapat</button></div></div>`;
+  window.scrollTo(0,0);try{$('#main').scrollIntoView()}catch(x){}
+}
+function wipeAll(){
+  askDel('Tüm verileri silmek istediğinize emin misiniz?','Tüm evcil hayvanlar, sağlık kayıtları ve hatırlatıcılar bu cihazdan kalıcı olarak silinecek.',()=>{
+    db={pets:[],records:[],reminders:[]};cur=null;tab='panel';
+    try{localStorage.removeItem(KEY);localStorage.removeItem('patiKarne.v1')}catch(e){}
+    render();toast('Tüm veriler silindi');
+  });
+}
+function importData(e){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  e.target.value='';
+  f.text().then(t=>{
+    try{
+      const d=JSON.parse(t);
+      if(!d||!Array.isArray(d.pets))throw new Error('bad');
+      const clean={
+        pets:d.pets.filter(x=>x&&typeof x==='object'&&x.id&&x.ad).map(x=>({...x,foto:safeImg(x.foto)})),
+        records:Array.isArray(d.records)?d.records.filter(x=>x&&typeof x==='object'&&x.id):[],
+        reminders:Array.isArray(d.reminders)?d.reminders.filter(x=>x&&typeof x==='object'&&x.id):[]
+      };
+      db=clean;cur=db.pets[0]?db.pets[0].id:null;
+      if(save()){render();toast('Yedek yüklendi')}
+    }catch(x){toast('Geçersiz yedek dosyası')}
+  }).catch(()=>toast('Dosya okunamadı'));
+}
+let iosNotifState=null;
+function notifMode(){
+  if(window.PatiAndroid&&window.PatiAndroid.notifState)return window.PatiAndroid.notifState();
+  if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.patiIOS)return iosNotifState||'default';
+  try{
+    if(!('Notification'in window))return'unsupported';
+    return Notification.permission;
+  }catch(e){return'unsupported'}
+}
+function askNotif(){
+  if(window.PatiAndroid&&window.PatiAndroid.requestNotif){window.PatiAndroid.requestNotif();return}
+  if(iosPost('requestNotif'))return;
+  try{
+    const res=Notification.requestPermission();
+    if(res&&res.then)res.then(()=>{updBanner();checkDue()}).catch(()=>{});
+  }catch(e){toast('Bu tarayıcıda bildirim desteklenmiyor')}
+}
+window.onAndroidNotifChange=()=>{updBanner();checkDue()};
+window.onIOSNotifChange=st=>{iosNotifState=st;updBanner();checkDue()};
+function updBanner(){
+  const b=$('#banner');if(!b)return;
+  b.style.display=notifMode()==='default'?'flex':'none';
+}
+function sendNotif(title,body,id){
+  if(window.PatiAndroid&&window.PatiAndroid.notify){
+    try{window.PatiAndroid.notify(title,body,id);return true}catch(e){return false}
+  }
+  if(iosPost('notify',{title,body,id:id||''}))return true;
+  try{
+    if('Notification'in window&&Notification.permission==='granted'){
+      new Notification(title,{body});return true;
+    }
+  }catch(e){}
+  return false;
+}
+function checkDue(){
+  if(notifMode()!=='granted')return;
+  let ch=false;
+  db.reminders.filter(r=>!r.bitti&&!r.bildirildi&&days(r.tarih)<=1).forEach(r=>{
+    const p=db.pets.find(x=>x.id===r.pet);
+    if(sendNotif('Pati Karne · '+(p?p.ad:''),r.baslik+' – '+fmt(r.tarih),r.id)){
+      r.bildirildi=true;ch=true;
+    }
+  });
+  if(ch)save();
+}
+window.patiBack=()=>{
+  if(modalOpen){closeDlg();return true}
+  if(cur&&tab!=='panel'){tab='panel';render();return true}
+  return false;
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const [fn,...a]=el.dataset.a.split('|');
+  if(fn==='cur'){cur=a[0];render();return}
+  if(fn==='tab'){tab=a[0];render();return}
+  if(fn==='flt'){flt=a[0];render();return}
+  const F={aboutDlg,askNotif,clearFoto,closeDlg,confirmYes,delPet,del,doneRem,exportData,petForm,printCard,recForm,remForm,undoRem,wipeAll};
+  if(F[fn])F[fn](...a.map(x=>x===''?undefined:x));
+});
+document.addEventListener('change',e=>{
+  const fn=e.target.dataset&&e.target.dataset.ch;
+  if(fn==='importData')importData(e);
+  else if(fn==='readFoto')readFoto(e);
+  else if(fn==='recTip')toggleRecWeight();
+});
+if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+iosPost('ready');
+render();checkDue();setInterval(checkDue,36e5);
+</script>
+</body>
+</html>
