@@ -4,11 +4,12 @@ Kedi ve köpek sahipleri için sade, **%100 çevrimdışı** ve gizlilik odaklı
 
 ![Pati Karne](store-assets/feature-graphic-1024x500.png)
 
-## İndir (Android İmzalı APK)
+## İndir (v1.0.0)
 
-- **Son Sürüm (v1.0.0):** [Releases sayfasından `pati-karne-release.apk` indir](https://github.com/gokaysengul8855-a11y/pati-karne/releases/latest)
-- **Web Önizleme (GitHub Pages):** https://gokaysengul8855-a11y.github.io/pati-karne/
-- **Gizlilik Politikası:** https://gokaysengul8855-a11y.github.io/pati-karne/privacy-policy.html
+- **İmzalı Android APK (Doğrudan Kurulum):** [pati-karne-release.apk indir (86 KB)](https://github.com/gokaysengul8855-a11y/pati-karne/raw/main/releases/v1.0.0/pati-karne-release.apk)
+- **İmzalı Google Play Paketi (AAB):** [pati-karne-release.aab indir (81 KB)](https://github.com/gokaysengul8855-a11y/pati-karne/raw/main/releases/v1.0.0/pati-karne-release.aab)
+- **Canlı Web Uygulaması (GitHub Pages):** https://gokaysengul8855-a11y.github.io/pati-karne/
+- **Gizlilik Politikası (Play Console URL):** https://gokaysengul8855-a11y.github.io/pati-karne/privacy-policy.html
 
 ## Özellikler
 
@@ -26,5 +27,6 @@ Kedi ve köpek sahipleri için sade, **%100 çevrimdışı** ve gizlilik odaklı
   - Paket: `com.patikarne.app` · `minSdk 24` (Android 7.0+) · `targetSdk 36` (Android 16)
   - İmza: APK Signature Scheme v2 + v3 (Release keystore, `debuggable=false`)
   - `pati-karne-release.apk` SHA-256: `a8dde3b4242dbe7b1a0f43bd41316a83c798301d74a16cfa262cc2802f660298`
+  - `pati-karne-release.aab` SHA-256: `4e87ac75ef8bd86681e6c2368f8ae252313ad165aa4cb478392ebfbd374a59cc`
 
 > **Tıbbi Uyarı:** Bu uygulama yalnızca kişisel takip ve bilgilendirme amaçlıdır. Teşhis, tedavi ve aşı takvimi için mutlaka veteriner hekiminize danışınız.

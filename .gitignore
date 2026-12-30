@@ -1,8 +1,5 @@
 *.p12
 *.jks
 *.keystore
-*.apk
-*.aab
-*.apks
 build/
 tools/
