@@ -1,12 +1,6 @@
 name: iOS Build (Xcode)
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'ios/**'
-      - 'index.html'
-      - '.github/workflows/ios-build.yml'
   workflow_dispatch:
 
 jobs:
